@@ -83,19 +83,19 @@ function metaTags($args)
 	if(empty($metaImg) || !empty($metaImg) && str_contains($metaImg, 'application/views/scripts/images/fallback')){
 		$metaImg = metaImage();
 	}
-	$metaText = $metaText ? snippet(strip_tags(htmlspecialchars($metaText)),0, 250) : __('Preview text unavailable');
-	$metaTitle = $metaTitle ? snippet(strip_tags(htmlspecialchars($metaTitle)),0, 250) : get_option('site_title');
+	$metaText = $metaText ? htmlspecialchars(snippet(strip_tags($metaText),0, 250)) : __('Preview text unavailable');
+	$metaTitle = $metaTitle ? htmlspecialchars(snippet(strip_tags($metaTitle),0, 250)) : get_option('site_title');
 	?>
 
 	<!-- Meta Tags (Curatescape SEO plugin) -->
 	<meta property="og:site_name" content="<?php echo option('site_title');?>">
 	<meta property="og:type" content="website" />
-	<meta property="og:url" content="<?php echo $metaUrl;?>" />
+	<meta property="og:url" content="<?php echo html_escape($metaUrl);?>" />
 	<meta property="og:title" content="<?php echo $metaTitle;?>" />
 	<meta property="og:description" content="<?php echo $metaText;?>" />
 	<meta property="og:image" content="<?php echo $metaImg;?>" />
 	<meta property="twitter:card" content="summary_large_image" />
-	<meta property="twitter:url" content="<?php echo $metaUrl;?>" />
+	<meta property="twitter:url" content="<?php echo html_escape($metaUrl);?>" />
 	<meta property="twitter:title" content="<?php echo $metaTitle;?>" />
 	<meta property="twitter:description" content="<?php echo $metaText;?>" />
 	<meta property="twitter:image" content="<?php echo $metaImg;?>" />

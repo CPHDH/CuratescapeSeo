@@ -80,6 +80,17 @@ function metaTags($args)
 	elseif(isset($args['view']->title) && str_starts_with($args['view']->title, 'Browse Items on the Map')){
 		$metaTitle = __('Map').(get_option('site_title') !== $metaTitle ? ' | '.get_option('site_title') : null);
 	}
+	elseif(
+		plugin_is_active('CuratescapeTagEnhancements') &&
+		is_current_url('/tag') &&
+		($tagsParam = Zend_Controller_Front::getInstance()->getRequest()->getParam('tags')) &&
+		($cte = get_db()->getTable('CuratescapeTagEnhancement')->findByTagName($tagsParam))
+	){
+		$metaText = $cte->content ? $cte->content : $metaText;
+		if($cte->featured_item_id && ($featured = get_record_by_id('Item', $cte->featured_item_id))){
+			$metaImg = preferredItemImageUrl($featured);
+		}
+	}
 	if(empty($metaImg) || !empty($metaImg) && str_contains($metaImg, 'application/views/scripts/images/fallback')){
 		$metaImg = metaImage();
 	}

@@ -49,7 +49,16 @@ function metaTags($args)
 	$metaTitle= get_option('site_title');
 	$metaText= get_option('description');
 	$metaImg= metaImage();
-	$metaUrl = WEB_ROOT.current_url();
+	$request = Zend_Controller_Front::getInstance()->getRequest();
+	// Remove the install subfolder from the path; WEB_ROOT already includes it.
+	$metaUrl = WEB_ROOT.substr(current_url(), strlen($request->getBaseUrl()));
+	if($request->getActionName() === 'browse' || $request->getControllerName() === 'search'){
+		// Keep filter params (but not sort order) so shared links show the same results.
+		$query = array_diff_key($request->getQuery(), array_flip(array('sort_field', 'sort_dir')));
+		if($query){
+			$metaUrl .= '?'.http_build_query($query);
+		}
+	}
 	$metaTitle = isset($args['view']->title) ? $args['view']->title : $metaTitle;
 	if($item = $args['view']->getCurrentRecord('item', false)){
 		$metaText = dc($item, 'Description') ? dc($item, 'Description') : $metaText;

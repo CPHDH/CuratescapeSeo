@@ -127,10 +127,10 @@ function configFormCheckBox($optionName, $labelName, $helperText)
 	?>
 	<div class="field">
 		<div class="two columns alpha">
-			<label for="<?php echo $optionName;?>"><?php echo __($labelName); ?></label>
+			<label for="<?php echo $optionName;?>"><?php echo $labelName; ?></label>
 		</div>
 		<div class="inputs five columns omega">
-			<p class="explanation"><?php echo __($helperText); ?></p>
+			<p class="explanation"><?php echo $helperText; ?></p>
 			<?php echo get_view()->formCheckbox($optionName, true,
 			array('checked'=>(boolean)get_option($optionName))); ?>
 		</div>
@@ -144,10 +144,10 @@ function configFormSelect($optionName, $labelName, $helperText, $options=array()
 	?>
 	<div class="field">
 		<div class="two columns alpha">
-			<label for="<?php echo $optionName;?>"><?php echo __($labelName); ?></label>
+			<label for="<?php echo $optionName;?>"><?php echo $labelName; ?></label>
 		</div>
 		<div class="inputs five columns omega">
-			<p class="explanation"><?php echo __($helperText); ?></p>
+			<p class="explanation"><?php echo $helperText; ?></p>
 			<?php echo get_view()->formSelect($optionName, get_option($optionName), null, $options); ?>
 		</div>
 	</div>
@@ -160,11 +160,11 @@ function configFormText($optionName, $labelName, $helperText, $placeholder=null)
 	?>
 	<div class="field">
 		<div class="two columns alpha">
-			<label for="<?php echo $optionName;?>"><?php echo __($labelName); ?></label>
+			<label for="<?php echo $optionName;?>"><?php echo $labelName; ?></label>
 		</div>
 		<div class="inputs five columns omega">
-			<p class="explanation"><?php echo __($helperText); ?></p>
-			<?php echo get_view()->formText($optionName, get_option($optionName), array('placeholder' => __($placeholder))); ?>
+			<p class="explanation"><?php echo $helperText; ?></p>
+			<?php echo get_view()->formText($optionName, get_option($optionName), array('placeholder' => $placeholder)); ?>
 		</div>
 	</div>
 	<?php

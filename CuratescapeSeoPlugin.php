@@ -5,12 +5,15 @@ class CuratescapeSeoPlugin extends Omeka_Plugin_AbstractPlugin{
 		'admin_head',
 		'config_form',
 		'config',
+		'define_routes',
+		'upgrade',
 		'initialize',
 		'install',
 		'public_head',
 		'uninstall',
 	);
 	protected $_options = array(
+		'curatescapeseo_sitemap' => 1,
 		'curatescapeseo_meta_image' => null,
 	);
 	public function hookAdminHead($args)
@@ -34,14 +37,30 @@ class CuratescapeSeoPlugin extends Omeka_Plugin_AbstractPlugin{
 	{
 		return $this->_uninstallOptions();
 	}
+	public function hookUpgrade($args)
+	{
+		if (version_compare($args['old_version'], '1.1', '<')) {
+			set_option('curatescapeseo_sitemap', 1);
+		}
+	}
 	public function hookConfig()
 	{
+		set_option('curatescapeseo_sitemap', $_POST['curatescapeseo_sitemap']);
 		set_option('curatescapeseo_meta_image', $_POST['curatescapeseo_meta_image']);
 	}
 	public function hookConfigForm()
 	{
+		// robots.txt is only read at the domain root (i.e. for subdirectory installs)
+		$webRoot = parse_url(WEB_ROOT);
+		$robotsUrl = $webRoot['scheme'].'://'.$webRoot['host'].(isset($webRoot['port']) ? ':'.$webRoot['port'] : '').'/robots.txt';
 		?>
-		<p class="intro"><?php echo __('To learn about Curatescape mobile apps for iOS and Android, visit %1s. For support, create an account at %2s.', '<a href="https://curatescape.org" target="_blank">curatescape.org</a>', '<a href="https://forum.curatescape.org" target="_blank">forum.curatescape.org</a>');?></p>
+		<p class="intro"><?php echo __('To learn about Curatescape mobile apps for iOS and Android, visit %1$s. For support, create an account at %2$s.', '<a href="https://curatescape.org" target="_blank">curatescape.org</a>', '<a href="https://forum.curatescape.org" target="_blank">forum.curatescape.org</a>');?></p>
+		<fieldset>
+			<legend><?php echo __('Sitemap Settings'); ?></legend>
+			<p><?php echo __('Use the following options to control the way your content is indexed by search engines. Refer to the <a target="_blank" href="https://omeka.org/classic/plugins/CuratescapeSeo/">plugin documentation</a> for additional details and frequently asked questions.');?></p>
+			<!-- Sitemap -->
+			<?php echo configFormCheckBox('curatescapeseo_sitemap', __('Sitemap'), __('If checked, this plugin will automatically generate <a target="_blank" href="%1$s">sitemap.xml</a> to tell search engines about the content on this site. It is recommended to add the following line to your <a target="_blank" href="%2$s">robots.txt</a> file: <br><code>Sitemap: %1$s</code>', WEB_ROOT.'/sitemap.xml', $robotsUrl));?>
+		</fieldset>
 		<fieldset>
 			<legend><?php echo __('Preview Settings'); ?></legend>
 			<p><?php echo __('Use the following options to control the way your content is represented on search engines and social media websites. Refer to the <a target="_blank" href="https://omeka.org/classic/plugins/CuratescapeSeo/">plugin documentation</a> for additional details and frequently asked questions.');?></p>
@@ -53,5 +72,21 @@ class CuratescapeSeoPlugin extends Omeka_Plugin_AbstractPlugin{
 	public function hookPublicHead($args)
 	{
 		return metaTags($args);
+	}
+	public function hookDefineRoutes($args)
+	{
+		if (is_admin_theme()) return;
+		if (!get_option('curatescapeseo_sitemap')) return;
+		$args['router']->addRoute(
+			'curatescapeseo_sitemap',
+			new Zend_Controller_Router_Route_Static(
+				'sitemap.xml',
+				array(
+					'module' => 'curatescape-seo',
+					'controller' => 'sitemap',
+					'action' => 'index',
+				)
+			)
+		);
 	}
 }

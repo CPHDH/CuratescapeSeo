@@ -1,8 +1,22 @@
 # Curatescape SEO
 
-Adds enhanced `<meta>` tags for improved search engine optimization and social media sharing. Recommended for all projects using the core [Curatescape plugin](https://omeka.org/classic/plugins/Curatescape/). Compatible with all Omeka Classic themes. Supports items, collections, Exhibit Builder content, Simple Pages content, and Curatescape stories and tours.
+Adds a sitemap and enhanced `<meta>` tags for improved search engine optimization and social media sharing. Recommended for all projects using the core [Curatescape plugin](https://omeka.org/classic/plugins/Curatescape/). Compatible with all Omeka Classic themes. Supports items, collections, Exhibit Builder content, Simple Pages content, and Curatescape stories, tours, and enhanced tag pages.
 
 ## FAQ
+
+### Where can I view the sitemap?
+
+The sitemap is located at `<your-website-url>/sitemap.xml`.
+
+### How can I encourage search engines to index my site using the sitemap?
+
+Add the following to the `robots.txt` file in the root of your domain.
+
+```
+Sitemap: <your-website-url>/sitemap.xml
+```
+
+You may also register your sitemap with services like [Google Search Console](https://search.google.com/search-console).
 
 ### Which `<meta>` tags are supported and how are they populated?
 

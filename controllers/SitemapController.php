@@ -21,11 +21,12 @@ class CuratescapeSeo_SitemapController extends Omeka_Controller_AbstractActionCo
 				$this->_addUrl($xml, WEB_ROOT . '/items/tags');
 				// Curatescape Tag Enhancements
 				if (plugin_is_active('CuratescapeTagEnhancements')) {
-					if ($enhancements = $this->_fetchColumns('CuratescapeTagEnhancement', array('is_published' => 1), array('tag_name', 'slug'))) {
+					if ($enhancements = $this->_fetchColumns('CuratescapeTagEnhancement', array('is_published' => 1), array('slug'))) {
 						foreach ($enhancements as $enhancement) {
-							$this->_addUrl($xml, $enhancement['slug']
-								? WEB_ROOT . '/tag/' . $enhancement['slug']
-								: WEB_ROOT . '/items/browse?' . http_build_query(array('tags' => $enhancement['tag_name'])));
+							// Landing pages only; tag browse pages are noindex.
+							if ($enhancement['slug']) {
+								$this->_addUrl($xml, WEB_ROOT . '/tag/' . $enhancement['slug']);
+							}
 						}
 					}
 				}

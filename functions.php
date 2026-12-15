@@ -126,8 +126,8 @@ function metaTags($args)
 	if(empty($metaImg) || !empty($metaImg) && str_contains($metaImg, 'application/views/scripts/images/fallback')){
 		$metaImg = metaImage();
 	}
-	$metaText = $metaText ? htmlspecialchars(snippet(strip_tags($metaText),0, 250)) : __('Preview text unavailable');
-	$metaTitle = $metaTitle ? htmlspecialchars(snippet(strip_tags($metaTitle),0, 250)) : get_option('site_title');
+	$metaText = $metaText ? htmlspecialchars(snippet(html_entity_decode(strip_tags($metaText), ENT_QUOTES, 'UTF-8'),0, 250)) : __('Preview text unavailable');
+	$metaTitle = $metaTitle ? htmlspecialchars(snippet(html_entity_decode(strip_tags($metaTitle), ENT_QUOTES, 'UTF-8'),0, 250)) : get_option('site_title');
 	?>
 
 	<!-- Meta Tags (Curatescape SEO plugin) -->

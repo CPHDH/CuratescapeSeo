@@ -44,6 +44,24 @@ function validateMetaImage($url = null)
 	return $url;
 }
 
+function metaDescription($record)
+{
+	if(!$record) return null;
+	return metadata($record, array('Dublin Core', 'Description'));
+}
+
+function metaItemImageUrl($item)
+{
+	// First file with an image derivative (the first file may be audio, PDF, etc.)
+	if(!$item || !$item->hasThumbnail()) return null;
+	foreach($item->getFiles() as $file){
+		if($file->has_derivative_image){
+			return record_image_url($file, 'fullsize');
+		}
+	}
+	return null;
+}
+
 function metaTags($args)
 {
 	$metaTitle= get_option('site_title');
@@ -61,8 +79,8 @@ function metaTags($args)
 	}
 	$metaTitle = isset($args['view']->title) ? $args['view']->title : $metaTitle;
 	if($item = $args['view']->getCurrentRecord('item', false)){
-		$metaText = dc($item, 'Description') ? dc($item, 'Description') : $metaText;
-		$metaImg = preferredItemImageUrl($item);
+		$metaText = metaDescription($item) ? metaDescription($item) : $metaText;
+		$metaImg = metaItemImageUrl($item);
 	}
 	elseif($page = $args['view']->getCurrentRecord('simple_pages_page', false)){
 		$metaText = $page->text ? $page->text : $metaText;
@@ -71,7 +89,7 @@ function metaTags($args)
 		if(plugin_is_active('Curatescape')){
 			$metaText = $tour->description ? $tour->description : $metaText;
 			if($firstTourItem = $tour->getTourItemByIndex(0)){
-				$metaImg = preferredItemImageUrl($firstTourItem);
+				$metaImg = metaItemImageUrl($firstTourItem);
 			}
 		}
 	}
@@ -80,7 +98,7 @@ function metaTags($args)
 		$metaImg = record_image_url($exhibit, 'fullsize') ? record_image_url($exhibit, 'fullsize') : $metaImg;
 	}
 	elseif($collection = $args['view']->getCurrentRecord('collection', false)){
-		$metaText = dc($collection, 'Description') ? dc($collection, 'Description') : $metaText;
+		$metaText = metaDescription($collection) ? metaDescription($collection) : $metaText;
 		$metaImg = record_image_url($collection, 'fullsize') ? record_image_url($collection, 'fullsize') : $metaImg;
 	}
 	elseif(isset($args['view']->title) && str_starts_with($args['view']->title, 'Contribution')){
@@ -97,7 +115,7 @@ function metaTags($args)
 	){
 		$metaText = $cte->content ? $cte->content : $metaText;
 		if($cte->featured_item_id && ($featured = get_record_by_id('Item', $cte->featured_item_id))){
-			$metaImg = preferredItemImageUrl($featured);
+			$metaImg = metaItemImageUrl($featured);
 		}
 	}
 	if(empty($metaImg) || !empty($metaImg) && str_contains($metaImg, 'application/views/scripts/images/fallback')){

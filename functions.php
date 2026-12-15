@@ -78,7 +78,12 @@ function metaTags($args)
 		}
 	}
 	$metaTitle = isset($args['view']->title) ? $args['view']->title : $metaTitle;
-	if($item = $args['view']->getCurrentRecord('item', false)){
+	if($file = $args['view']->getCurrentRecord('file', false)){
+		$fileItem = $file->getItem();
+		$metaText = metaDescription($file) ? metaDescription($file) : (metaDescription($fileItem) ? metaDescription($fileItem) : $metaText);
+		$metaImg = $file->has_derivative_image ? record_image_url($file, 'fullsize') : metaItemImageUrl($fileItem);
+	}
+	elseif($item = $args['view']->getCurrentRecord('item', false)){
 		$metaText = metaDescription($item) ? metaDescription($item) : $metaText;
 		$metaImg = metaItemImageUrl($item);
 	}
